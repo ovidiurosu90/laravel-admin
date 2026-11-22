@@ -177,7 +177,8 @@ Without admin-mydata the tests skip.
 
 The app references the package only through these coupling points, all inert without it: the gates in
 `app/Providers/AuthServiceProvider.php`, `config/myfinance2.php` (middleware, navbar registry, this app's layout and
-its section names), the `financeadmin` / `unverifiedfinanceadmin` roles given to registrations with
+its section names, and `admin_email_to`: the package's Yahoo Finance outage email goes to `MAIL_FROM_ADDRESS`, like
+the daily log digest, unless `MYFINANCE2_FINANCE_API_OUTAGE_EMAIL_TO` or `MYFINANCE2_ALERTS_EMAIL_TO` is set), the `financeadmin` / `unverifiedfinanceadmin` roles given to registrations with
 `?myfinance2_invite_token=` (`MYFINANCE2_INVITE_TOKEN`, `config/auth.php`), Laravel's `Verified` event fired on
 activation, on which the package seeds the starter currencies, and this app's Vite bundle
 (`resources/assets/js/bootstrap.js`), whose jQuery, Bootstrap, DataTables and selectize the finance pages use; the
@@ -226,6 +227,20 @@ Auth::routes([
 ```bash
 mkdir -p ~/.composer/; cp auth.json.example ~/.composer/auth.json
 vim ~/.composer/auth.json
+```
+
+## Server DNS
+
+The server's DNS resolver once broke and every MyFinance2 page failed: systemd-resolved fell back to TCP when the
+upstream servers stopped answering over UDP, then failed every lookup (`Invalid argument`, a VPS kernel limitation),
+so nothing reached Yahoo Finance (`cURL error 6: Could not resolve host: fc.yahoo.com`). The fix is to bypass
+systemd-resolved: `/etc/resolv.conf` is a static file that lists the DNS servers directly, with the original symlink
+kept as `/etc/resolv.conf.bak`. Diagnosis, the commands and what MyFinance2 does during such an outage: MyFinance2's
+README, "When Yahoo Finance is unreachable".
+
+```bash
+getent hosts fc.yahoo.com # must print an address
+cat /etc/resolv.conf       # nameserver 8.8.8.8 / 1.1.1.1 / 8.8.4.4, not 127.0.0.53
 ```
 
 ## Scripts

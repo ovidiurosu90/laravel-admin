@@ -22,4 +22,8 @@ return [
         'scripts' => 'footer_scripts',
     ],
     'flash_messages'  => false,
+
+    // MyFinance2's emails about the server (the Yahoo Finance outage email) go where this app's own admin emails go:
+    // the daily log digest (app/Console/Commands/EmailDailyLogErrors.php) is sent to mail.from.address
+    'admin_email_to' => env('MYFINANCE2_ADMIN_EMAIL_TO', env('MAIL_FROM_ADDRESS')),
 ];
