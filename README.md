@@ -168,10 +168,12 @@ Both packages are optional; the app runs, and its tests pass, without them (thei
 admin-mydata writes the table data into `php artisan schema:dump` itself (its own `SchemaDumped` listener), so this
 app's `composer.json` has no entries for it besides the requirement.
 
-The Returns regression tests (`tests/Packages/MyFinance2/ReturnsEndpointRegression*`) compare /returns with this
-deployment's real figures, kept in admin-mydata (`Testing/MyFinance2TestData`). `config/test-data.php` names that
-class: a published copy of admin-mydata's, read directly because PHPUnit's data providers run before the app boots.
-Without admin-mydata the tests skip.
+The Returns regression and holdings tests compare /returns with this deployment's real portfolio. They are
+MyFinance2's (its Feature suite, `tests/Feature/Deployment`, run from `vendor/ovidiuro/myfinance2`), with the pinned
+figures kept private in admin-mydata (`Testing/MyFinance2TestData`). `.env` names admin-mydata in
+`MYFINANCE2_TEST_PACKAGES` (read only by those tests): they load its classes and its service provider (the private
+config) and find the pins through its `composer.json` (`extra.myfinance2.test-data`). Without the setting, or without
+admin-mydata, they skip.
 
 ### MyFinance2 coupling points
 

@@ -26,8 +26,13 @@ Keep the coupling between the three repositories to a minimum:
 - Each repository tests its own logic. This app tests only its own code and its wiring of the packages (its roles ->
   myfinance2's gates, its middleware, its layout, its config): `tests/Packages/MyFinance2`. Everything myfinance2
   implements is tested in the package (`vendor/ovidiuro/myfinance2`, `vendor/bin/phpunit --testsuite Feature`).
-  Exceptions kept here: the Returns regression and holdings tests (they need this deployment's real portfolio) and
-  admin-mydata's logic (it has no test runner: `AdminMyDataTradesConfigTest`, `DatabaseBackupCoverageTest`).
+  That includes the tests on this deployment's real portfolio (the Returns regression and holdings tests): they are
+  myfinance2's deployment tests (`tests/Feature/Deployment` there), which load admin-mydata (its classes, private
+  config and pins) through `MYFINANCE2_TEST_PACKAGES` in `.env`; every future test of that kind goes there too. The
+  only exception kept here is admin-mydata's own logic (it has no test runner: `AdminMyDataTradesConfigTest`,
+  `DatabaseBackupCoverageTest`).
+- Skip a test only when the environment cannot run it (a package not installed, a setting missing), never because it
+  does not apply: such a test must not exist. With all three repositories installed, every run shows 0 skipped.
 - Both repositories' tests run on the local copy of production (there is no test database): every test rolls back,
   writes only synthetic rows and never saves a user. `tests/Support/LeftoverRowsExtension` (phpunit.xml) fails any run
   that leaves rows behind.
